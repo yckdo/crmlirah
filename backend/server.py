@@ -1,89 +1,122 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
+"""
+CRM LIRAH - API Gateway
+Architecture Microservices
+"""
+from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
+from contextlib import asynccontextmanager
+
+from app.core.config import settings
+from app.core.database import init_db, async_session_maker
+from app.core.security import hash_password
+from app.models import User, UserRole
+
+# Import des services (microservices)
+from app.services.auth.routes import router as auth_router
+from app.services.documents.routes import router as documents_router
+from app.services.authorizations.routes import router as authorizations_router
+from app.api.public import router as public_router
+from app.api.stats import router as stats_router
+
+# ============================================================
+# Configuration logging
+# ============================================================
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+logger = logging.getLogger(__name__)
 
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifecycle de l'application"""
+    logger.info("Initialisation de la base de données...")
+    await init_db()
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
-
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+    # Bootstrap admin initial
+    bootstrap_admins = os.getenv("BOOTSTRAP_ADMINS", "false").lower() == "true"
     
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    if bootstrap_admins:
+        async with async_session_maker() as session:
+            from sqlalchemy import select
+            
+            # Vérifier si admin existe
+            result = await session.execute(
+                select(User).where(User.username == os.getenv("ADMIN_1_USERNAME", "admin"))
+            )
+            existing = result.scalar_one_or_none()
+            
+            if not existing:
+                admin = User(
+                    username=os.getenv("ADMIN_1_USERNAME", "admin"),
+                    password_hash=hash_password(os.getenv("ADMIN_1_PASSWORD", "admin123")),
+                    role=UserRole.ADMIN,
+                    first_name="Admin",
+                    last_name="CRM LIRAH"
+                )
+                session.add(admin)
+                await session.commit()
+                logger.info(f"Admin créé: {admin.username}")
+            else:
+                logger.info("Admin existant, skip bootstrap")
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+    logger.info("CRM LIRAH démarré avec succès!")
+    yield
+    logger.info("Arrêt de CRM LIRAH...")
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+app = FastAPI(
+    title="CRM LIRAH",
+    description="CRM et Gestion Documentaire - Architecture Microservices",
+    version="2.0.0",
+    lifespan=lifespan
+)
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
-
-# Include the router in the main app
-app.include_router(api_router)
-
+# ============================================================
+# CORS middleware
+# ============================================================
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=settings.CORS_ORIGINS.split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+# ============================================================
+# Enregistrement des microservices (API Gateway pattern)
+# ============================================================
+# Service Auth
+app.include_router(auth_router, prefix="/api/v1")
 
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+# Service Documents
+app.include_router(documents_router, prefix="/api/v1")
+
+# Service Autorisations
+app.include_router(authorizations_router, prefix="/api/v1")
+
+# Service Stats
+app.include_router(stats_router, prefix="/api/v1")
+
+# Routes publiques
+app.include_router(public_router, prefix="/api")
+
+
+# ============================================================
+# Routes de base
+# ============================================================
+@app.get("/api")
+async def root():
+    return {
+        "name": "CRM LIRAH",
+        "version": "2.0.0",
+        "services": ["auth", "documents", "authorizations", "stats"]
+    }
+
+
+@app.get("/api/health")
+async def health():
+    return {"status": "healthy", "service": "crm-lirah"}

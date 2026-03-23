@@ -1,0 +1,43 @@
+{
+  "short_name": "CRM LIRAH",
+  "name": "CRM LIRAH - Gestion Documentaire",
+  "description": "Application CRM et Gestion Électronique de Documents",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2563eb",
+  "background_color": "#f8fafc",
+  "orientation": "portrait-primary",
+  "categories": ["business", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Documents",
+      "url": "/documents",
+      "description": "Accéder aux documents"
+    },
+    {
+      "name": "Autorisations",
+      "url": "/autorisations",
+      "description": "Gérer les autorisations"
+    }
+  ]
+}

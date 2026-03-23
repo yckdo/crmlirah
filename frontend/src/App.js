@@ -1,53 +1,122 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+/**
+ * CRM LIRAH - Application principale
+ * Architecture modulaire pour faciliter l'extension
+ */
+import './index.css';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Toaster } from 'sonner';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+// Layouts
+import DashboardLayout from './layouts/DashboardLayout';
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+// Pages
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import DocumentsPage from './pages/DocumentsPage';
+import AutorisationsPage from './pages/AutorisationsPage';
+import UtilisateursPage from './pages/UtilisateursPage';
+import StatistiquesPage from './pages/StatistiquesPage';
+import PublicDocumentPage from './pages/PublicDocumentPage';
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+// Route protégée
+function ProtectedRoute({ children, requiredRoles = [] }) {
+  const { isAuthenticated, loading, hasRole } = useAuth();
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  // Vérifier les rôles si spécifiés
+  if (requiredRoles.length > 0 && !requiredRoles.some((role) => hasRole(role))) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
+
+// Redirection si déjà connecté
+function AuthRedirect({ children }) {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
 
 function App() {
   return (
-    <div className="App">
+    <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
+          {/* Routes publiques */}
+          <Route path="/d/:token" element={<PublicDocumentPage />} />
+
+          {/* Login */}
+          <Route
+            path="/login"
+            element={
+              <AuthRedirect>
+                <LoginPage />
+              </AuthRedirect>
+            }
+          />
+
+          {/* Routes protégées */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
+            <Route path="autorisations" element={<AutorisationsPage />} />
+            <Route
+              path="utilisateurs"
+              element={
+                <ProtectedRoute requiredRoles={['admin', 'directeur']}>
+                  <UtilisateursPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="statistiques"
+              element={
+                <ProtectedRoute requiredRoles={['admin', 'directeur']}>
+                  <StatistiquesPage />
+                </ProtectedRoute>
+              }
+            />
           </Route>
+
+          {/* Catch all */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </div>
+      <Toaster position="top-right" richColors />
+    </AuthProvider>
   );
 }
 

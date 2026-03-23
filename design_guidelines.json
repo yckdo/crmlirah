@@ -1,0 +1,191 @@
+{
+  "project_name": "GED LIRA Corp",
+  "design_philosophy": {
+    "identity": "The Fort Knox of Documents",
+    "core_principles": [
+      "Swiss High-Contrast: Information is density, density is authority.",
+      "Cyber-Security Precision: Every pixel must feel calculated and secure.",
+      "Anti-AI Aesthetic: Avoid generic gradients, centered text, and 'Inter' everywhere.",
+      "Functional Beauty: Decoration is only allowed if it serves data hierarchy."
+    ],
+    "mood": "Professional, Secure, Corporate, Sober, High-Tech",
+    "theme_strategy": "Dark Mode Default (Zinc-950 Base)"
+  },
+  "typography": {
+    "font_families": {
+      "headings": {
+        "name": "Outfit",
+        "weights": ["300", "500", "700"],
+        "usage": "Page titles, Section headers, Hero text",
+        "fallback": "sans-serif"
+      },
+      "body": {
+        "name": "IBM Plex Sans",
+        "weights": ["400", "500", "600"],
+        "usage": "Paragraphs, UI labels, Form inputs",
+        "fallback": "sans-serif"
+      },
+      "mono": {
+        "name": "JetBrains Mono",
+        "weights": ["400"],
+        "usage": "Tokens, UUIDs, Logs, Code snippets, Data tables",
+        "fallback": "monospace"
+      }
+    },
+    "scale_rules": [
+      "Headings (h1, h2): tracking-tight leading-none font-bold",
+      "Overlines: uppercase tracking-widest text-xs font-medium text-muted-foreground",
+      "Body: leading-relaxed",
+      "Mono: text-xs or text-sm tracking-normal"
+    ]
+  },
+  "colors": {
+    "palette": {
+      "background": {
+        "default": "#09090b",
+        "paper": "#18181b",
+        "subtle": "#27272a"
+      },
+      "foreground": {
+        "default": "#fafafa",
+        "muted": "#a1a1aa",
+        "on_primary": "#ffffff"
+      },
+      "primary": {
+        "default": "#2563EB",
+        "hover": "#1d4ed8",
+        "active": "#1e40af",
+        "description": "Electric Cobalt - Trust but Active"
+      },
+      "accent": {
+        "default": "#6366f1",
+        "glow": "rgba(99, 102, 241, 0.5)",
+        "description": "Indigo - For special security highlights"
+      },
+      "status": {
+        "success": "#10b981",
+        "warning": "#f59e0b",
+        "error": "#ef4444",
+        "info": "#3b82f6"
+      },
+      "border": {
+        "default": "#27272a",
+        "active": "#3f3f46"
+      }
+    },
+    "gradients": {
+      "forbidden": "No full-screen gradients. No Teal/Green gradients.",
+      "allowed": [
+        "linear-gradient(to right, #2563EB, #6366f1) -> Only for small accents (borders/buttons)",
+        "radial-gradient(circle at center, rgba(37,99,235,0.15) 0%, transparent 70%) -> Subtle background glow"
+      ]
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "dashboard": {
+        "type": "Bento Grid Mode B (High Density)",
+        "columns": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4",
+        "gap": "gap-4",
+        "rule": "Full height children, no jagged bottoms."
+      },
+      "landing": {
+        "type": "Bento Grid Mode A (Tetris)",
+        "columns": "grid-cols-1 md:grid-cols-12",
+        "gap": "gap-8",
+        "rule": "Asymmetry and negative space."
+      }
+    },
+    "spacing": {
+      "scale": "2x Standard",
+      "containers": "p-6 or p-8 for cards",
+      "sections": "py-12 or py-20"
+    },
+    "surfaces": {
+      "cards": "Flat background (#18181b), 1px border (#27272a), No shadow default. Hover: border-zinc-600.",
+      "glass": "bg-zinc-950/70 backdrop-blur-xl border-b border-white/5",
+      "grid_borders": "Use border-collapse logic for data lists. border-r border-b border-zinc-800."
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "Sharp edges (rounded-sm) or Pill (rounded-full). Avoid default rounded-md.",
+      "interaction": "transform active:scale-95 transition-transform duration-75",
+      "primary": "bg-primary text-white hover:bg-primary/90 shadow-[0_0_15px_rgba(37,99,235,0.3)]",
+      "ghost": "hover:bg-zinc-800 text-zinc-300 hover:text-white"
+    },
+    "inputs": {
+      "style": "bg-zinc-900 border-zinc-800 focus:border-primary focus:ring-1 focus:ring-primary rounded-sm h-11",
+      "label": "text-xs uppercase tracking-wider text-zinc-500 mb-1.5"
+    },
+    "cards": {
+      "dashboard_widget": "bg-zinc-900/50 border border-zinc-800/50 p-6 rounded-lg hover:border-zinc-700 transition-colors",
+      "document_card": "group relative overflow-hidden border border-zinc-800 bg-zinc-900/40 hover:bg-zinc-900/60 transition-all p-4"
+    },
+    "charts": {
+      "library": "Recharts (via Shadcn)",
+      "style": "Minimalist. Hide grid lines if possible. Use monochromatic blues/indigos with one contrast color (orange) for alerts."
+    },
+    "navigation": {
+      "sidebar": "Fixed left, border-r border-zinc-800 bg-zinc-950. Item: ghost button, left aligned, icon + text.",
+      "header": "Sticky top, glassmorphism, z-50."
+    }
+  },
+  "visual_enhancers": {
+    "textures": {
+      "noise": "Use a subtle SVG noise overlay with opacity 0.03 on the main background to kill digital flatness.",
+      "scanlines": "Optional: Very subtle horizontal lines (2px height) on 'Log' sections."
+    },
+    "motion": {
+      "micro_interactions": "All interactive elements must respond instantly.",
+      "page_transition": "Simple fade-in-up (opacity: 0->1, y: 10px->0px) duration-300.",
+      "hover_lift": "translate-y-[-2px] for cards."
+    },
+    "icons": {
+      "library": "Lucide React (Default) or Phosphor Icons (for duotone)",
+      "style": "Stroke width 1.5px or 1px (Thin/Elegant)."
+    }
+  },
+  "image_assets": {
+    "logo": {
+      "url": "https://images.unsplash.com/photo-1541415534056-fad380cd68a5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHwyfHxtaW5pbWFsaXN0JTIwYWJzdHJhY3QlMjBnZW9tZXRyaWMlMjBzZWN1cml0eSUyMGxvZ28lMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcyMjg3NTk3fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "LIRA Corp Logo - Geometric Minimalist",
+      "usage": "Sidebar top, Login page center"
+    },
+    "backgrounds": {
+      "login_hero": "https://images.unsplash.com/photo-1762279388988-3f8abcc7dca2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMHRlY2glMjBkYXRhJTIwdmlzdWFsaXphdGlvbiUyMGJhY2tncm91bmQlMjBkYXJrfGVufDB8fHx8MTc3MjI4NzU5OXww&ixlib=rb-4.1.0&q=85",
+      "dashboard_texture": "https://images.unsplash.com/photo-1762279389042-9439bfb6c155?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMHRlY2glMjBkYXRhJTIwdmlzdWFsaXphdGlvbiUyMGJhY2tncm91bmQlMjBkYXJrfGVufDB8fHx8MTc3MjI4NzU5OXww&ixlib=rb-4.1.0&q=85"
+    },
+    "placeholders": {
+      "user_avatar": "https://images.unsplash.com/photo-1689600944138-da3b150d9cb8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzcyUyMHBvcnRyYWl0JTIwaGVhZHNob3R8ZW58MHx8fHwxNzcyMjg3NTk4fDA&ixlib=rb-4.1.0&q=85",
+      "document_thumb": "https://images.unsplash.com/photo-1559051668-e1fa58f25786?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDV8MHwxfHNlYXJjaHwzfHxtaW5pbWFsaXN0JTIwYWJzdHJhY3QlMjBnZW9tZXRyaWMlMjBzZWN1cml0eSUyMGxvZ28lMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzcyMjg3NTk3fDA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "accessibility": {
+    "contrast": "Ensure 4.5:1 ratio for all text.",
+    "focus": "Visible focus ring (ring-2 ring-primary ring-offset-2 ring-offset-background) on ALL interactive elements.",
+    "reduced_motion": "Respect prefers-reduced-motion media query.",
+    "attributes": "Use aria-label for icon-only buttons."
+  },
+  "testing": {
+    "requirement": "All interactive elements MUST include data-testid attribute.",
+    "format": "kebab-case",
+    "examples": [
+      "login-submit-button",
+      "nav-documents-link",
+      "doc-upload-input",
+      "permission-approve-btn"
+    ]
+  },
+  "universal_guidelines": [
+    "Do NOT use 'Inter' for headings. Use 'Outfit'.",
+    "Do NOT use gradients for text or borders unless it's a specific 'active' state.",
+    "Do NOT use rounded-xl or rounded-2xl. Keep it sharp (rounded-md or rounded-sm) for corporate feel.",
+    "Use 'sonner' for toasts.",
+    "Use 'lucide-react' for icons.",
+    "Layouts must be responsive mobile-first.",
+    "Never use pure black #000000. Use #09090b.",
+    "Always add hover states to interactive elements.",
+    "French language only for all UI text."
+  ]
+}

@@ -1,0 +1,114 @@
+# ============================================================
+# DOCKER COMPOSE - GEDLIRAH (Nginx reverse proxy + stack)
+# Domaine : gedlirah.fr
+#
+# Objectif :
+# - nginx (reverse proxy) expose 80/443
+#   /     -> frontend (React)
+#   /api/ -> backend (FastAPI)
+# - postgres en conteneur
+#
+# ✅ Fix ajouté :
+# - Nginx interne du conteneur frontend configuré en SPA fallback
+#   (permet refresh direct sur /documents sans 404)
+#
+# Note :
+# - Le champ "version" est obsolete dans Compose v2, mais on le laisse
+#   si tu veux (ça affiche juste un warning).
+# ============================================================
+
+version: "3.9"
+
+services:
+  # ==========================================================
+  # Reverse proxy public (TLS + routes)
+  # ==========================================================
+  nginx:
+    image: nginx:alpine
+    container_name: ged_nginx
+    restart: unless-stopped
+
+    # Ports exposés publiquement
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      # Configuration Nginx (reverse proxy public)
+      - ./infra/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+
+      # Certificats Let's Encrypt persistants
+      - /opt/data/letsencrypt/conf:/etc/letsencrypt
+
+      # Webroot challenge ACME
+      - /opt/data/letsencrypt/www:/var/www/certbot
+
+    depends_on:
+      - frontend
+      - backend
+
+    networks:
+      - ged_network
+
+  # ==========================================================
+  # Database
+  # ==========================================================
+  postgres:
+    image: postgres:16
+    container_name: ged_postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - /opt/data/postgres:/var/lib/postgresql/data
+    networks:
+      - ged_network
+
+  # ==========================================================
+  # Backend FastAPI
+  # ==========================================================
+  backend:
+    build: ./backend
+    container_name: ged_backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file:
+      - .env
+
+    # Stockage privé des documents (persistant sur VPS)
+    volumes:
+      - /opt/data/private_docs:/app/data/private_docs
+
+    networks:
+      - ged_network
+
+  # ==========================================================
+  # Frontend React (servi par Nginx interne au conteneur)
+  # ==========================================================
+  frontend:
+    build: ./frontend
+    container_name: ged_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+    environment:
+      # URL backend utilisée par React à build-time/runtime (selon ton app)
+      - REACT_APP_BACKEND_URL=${REACT_APP_BACKEND_URL}
+
+    volumes:
+      # ✅ IMPORTANT : remplace la conf Nginx interne du conteneur frontend
+      # pour activer le fallback SPA (try_files -> /index.html)
+      - ./frontend/nginx-default.conf:/etc/nginx/conf.d/default.conf:ro
+
+    networks:
+      - ged_network
+
+# ============================================================
+# Network
+# ============================================================
+networks:
+  ged_network:
+    driver: bridge
+
